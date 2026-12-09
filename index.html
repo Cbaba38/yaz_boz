@@ -109,6 +109,10 @@ small.ex{display:block;font-size:10px;color:var(--mut);font-weight:500}
 .lr .tg.of{flex:1 1 0;min-width:0;padding:6px 2px;font-size:12px;font-weight:700;line-height:1.2}
 .lr .tg.of small{display:block;font-size:11px;font-weight:600;color:var(--lose)}
 .mk{font-size:18px;line-height:1}
+.lr input.cz{flex:1 1 56px;width:56px;min-width:56px;max-width:90px;font-size:16px;font-weight:700}
+td.k:first-child{font-size:16px;font-weight:800;color:var(--ink);background:var(--chip)}
+.yb{display:inline-block;background:var(--chip);color:var(--mut);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}
+.dlg .col3{display:flex;flex-direction:column;gap:8px}.dlg .col3 small{display:block;font-weight:500;font-size:12px;opacity:.85}
 </style>
 </head>
 <body>
@@ -130,6 +134,12 @@ const sg=v=>(v>0?'+':'')+v;
 const fins=g=>[g.rules.fin,g.rules.fin2,g.rules.fin3];
 function ask(msg,ok,fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>${msg}</p><div class="row"><button class="btn sec full" id="no">Vazgeç</button><button class="btn red full" id="yes">${ok}</button></div></div></div>`;
  $('#no').onclick=()=>{MO.innerHTML=''};$('#yes').onclick=()=>{MO.innerHTML='';fn();render()}}
+function ask3(msg,fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>${msg}</p><div class="col3"><button class="btn full" id="yy">Yarım bırak<small>Geçmişte "yarım" olarak durur, istatistiğe girmez</small></button><button class="btn red full" id="ys">Sıfırla<small>Oyun tamamen silinir</small></button><button class="btn sec full" id="no">Vazgeç</button></div></div></div>`;
+ $('#no').onclick=()=>{MO.innerHTML=''};$('#yy').onclick=()=>{MO.innerHTML='';yarim();fn();render()};$('#ys').onclick=()=>{MO.innerHTML='';S.cur=null;save();fn();render()}}
+function played(g){return g.type==='okey'?(g.ops||[]).length>0:(g.rounds.length>0||g.live.some(x=>x.length))}
+function yarim(){const g=S.cur;if(!g)return;if(played(g))S.hist.unshift({...g,date:Date.now(),yarim:1,winner:''});S.cur=null;save()}
+function askF(fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>Oyun bitirilsin mi?</p><div class="col3"><button class="btn full" id="yes">Bitir ve kaydet<small>Kazanan yazılır, istatistiğe girer</small></button><button class="btn sec full" id="yy">Yarım bırak<small>Geçmişte "yarım" olarak durur, istatistiğe girmez</small></button><button class="btn sec full" id="no">Vazgeç</button></div></div></div>`;
+ $('#no').onclick=()=>{MO.innerHTML=''};$('#yes').onclick=()=>{MO.innerHTML='';fn();render()};$('#yy').onclick=()=>{MO.innerHTML='';yarim();view='hist';editing=null;render()}}
 function calc(g,e){const P=g.rules.pr,c=P?g.rules.cols[e.col||0]:1;return g.names.map((_,i)=>{let v=e.fin===i?-fins(g)[e.tier]*c:(+e.raw[i]||0)*c*(e.mul?e.mul[i]:(e.fin>=0?M[e.tier]:1));if(P&&e.gos===i)v-=(g.rules.gos||[0,0,0,0])[e.col||0];return v+(+e.x[i]||0)})}
 function totals(g,skip,live){return g.names.map((_,i)=>g.rounds.reduce((a,r,k)=>k===skip?a:a+r.r[i],0)+(live?sm(g.live[i]):0))}
 function paint(t,started){const g=S.cur;if(g.team){const tt=[t[0]+t[2],t[1]+t[3]],w=tt[0]<tt[1]?0:1;tt.forEach((v,i)=>{const el=$('#pb'+i);if(!el)return;$('#pt'+i).textContent=v;$('#pd'+i).textContent=g.names[i]+' '+t[i]+' · '+g.names[i+2]+' '+t[i+2];el.className='pb'+(started&&tt[0]!==tt[1]?(i===w?' w':' l'):'')});return}const o=t.map((v,i)=>i).sort((a,b)=>t[a]-t[b]||a-b);
@@ -145,7 +155,7 @@ function home(){
  A.innerHTML=`<h1>Yazboz</h1><p class="sub">Kağıt kalem yerine, puanlar cebinde.</p>
  ${S.cur?`<div class="card row sp"><div><b>${esc(G[S.cur.type])}</b> devam ediyor<div class="sub" style="margin:0">${S.cur.type==='okey'?S.cur.ops.filter(o=>o.k==='b').length:S.cur.rounds.length} el oynandı</div></div><button class="btn" data-a="resume">Devam et</button></div>`:''}
  <h2>Yeni oyun</h2><div class="grid">${Object.keys(G).map(k=>`<button class="game" data-a="new" data-k="${k}"><b>${G[k]}</b><span>${k==='okey'?'Klasik · Renkli':'2 kazanan · 2 kaybeden'}</span></button>`).join('')}</div>
- <h2>Geçmiş</h2><button class="btn sec full" data-a="hist">Biten oyunlar (${S.hist.length})</button>
+ <h2>Geçmiş</h2><button class="btn sec full" data-a="hist">Geçmiş oyunlar (${S.hist.length})</button>
  <button class="btn sec full" style="margin-top:8px" data-a="stat">📊 Oyuncu istatistikleri</button>`}
 function setupV(){if(setup.type==='okey')return okSetup();const s=setup,r=s.rules;
  const f=(k,l)=>`<div><label>${l}</label><input type="number" inputmode="numeric" data-r="${k}" value="${r[k]}"></div>`;
@@ -181,19 +191,19 @@ function gameV(){if(S.cur.type==='okey')return okeyV();const g=S.cur,t=totals(g,
  <h2>El el puanlar</h2><div class="card tw">${g.rounds.length?`<table><thead><tr><th>El</th>${g.names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${g.rounds.map((r,k)=>`<tr class="r" data-a="edit" data-k="${k}"><td class="k">${k+1}${g.rules.pr?`<i class="dot c${r.col||0}"></i>`:''}</td>${r.r.map((v,i)=>`<td class="${r.fin===i?'f':''}">${v}${r.x[i]?`<small class="ex ${r.x[i]>0?'rp':'rn'}">ekstra ${sg(r.x[i])}</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td class="k">Σ</td>${t.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot></table><p class="sub" style="margin:8px 0 0">Düzeltmek için bir ele dokun. Yeşil: bitiren.</p>`:'<div class="empty">Henüz el yok</div>'}</div>`}
 function statV(){
  const P={},key=n=>String(n).trim().toLocaleLowerCase('tr'),get=n=>P[key(n)]||(P[key(n)]={name:String(n).trim(),g:0,w:0,fin:0,big:0,gos:0,sum:0,sn:0,t:{}});
- S.hist.forEach(h=>{const win=String(h.winner||'').split(' & ').map(key),ok=h.type==='okey'&&h.ops,sc=ok?okScores(h):(h.rounds?totals(h,-1,true):[]);
+ S.hist.forEach(h=>{if(h.yarim)return;const win=String(h.winner||'').split(' & ').map(key),ok=h.type==='okey'&&h.ops,sc=ok?okScores(h):(h.rounds?totals(h,-1,true):[]);
   h.names.forEach((n,i)=>{if(!String(n).trim())return;const p=get(n),w=win.includes(key(n));p.g++;if(w)p.w++;const t=p.t[h.type]||(p.t[h.type]={g:0,w:0});t.g++;if(w)t.w++;
    if(ok){h.ops.forEach(o=>{if(o.p!==i)return;if(o.k==='g')p.gos++;else{p.fin++;if(o.t===1||o.t===3)p.big++}});}
    else if(h.rounds){h.rounds.forEach(r=>{if(r.fin===i){p.fin++;if(r.tier>=1)p.big++}});if(!h.team){p.sum+=sc[i];p.sn++}}})});
  const L=Object.values(P).sort((a,b)=>b.w/b.g-a.w/a.g||b.g-a.g);
- A.innerHTML=`<div class="top"><button class="link" data-a="home">← Geri</button></div><h1>İstatistikler</h1><p class="sub">Biten oyunlardan hesaplanır, bu cihazdaki kayıtlara göre. Aynı isim (büyük/küçük harf fark etmez) aynı oyuncu sayılır.</p>
+ A.innerHTML=`<div class="top"><button class="link" data-a="home">← Geri</button></div><h1>İstatistikler</h1><p class="sub">Biten oyunlardan hesaplanır (yarım kalanlar hariç), bu cihazdaki kayıtlara göre. Aynı isim (büyük/küçük harf fark etmez) aynı oyuncu sayılır.</p>
  ${L.length?L.map(p=>`<div class="card"><div class="row sp"><b style="font-size:18px">${esc(p.name)}</b><span><b>%${Math.round(100*p.w/p.g)}</b> <span class="sub" style="margin:0">kazanma</span></span></div>
  <div class="sub" style="margin:6px 0">${p.g} oyun · ${p.w} kazandı · ${p.g-p.w} kaybetti</div>
  <div class="sub" style="margin:0">${Object.keys(p.t).map(k=>esc(G[k])+': '+p.t[k].w+'/'+p.t[k].g).join(' · ')}</div>
  <div class="sub" style="margin:6px 0 0">Eli bitirme: <b>${p.fin}</b> · okey/çifte ile: <b>${p.big}</b>${p.gos?' · gösterge: <b>'+p.gos+'</b>':''}${p.sn?' · oyun başı ort. puan: <b>'+Math.round(p.sum/p.sn)+'</b>':''}</div></div>`).join(''):'<div class="empty">Henüz biten oyun yok. Oyunları <b>Oyunu bitir</b> ile kaydedince burada görünür.</div>'}`}
 function histV(){
  A.innerHTML=`<div class="top"><button class="link" data-a="home">← Geri</button></div><h1>Geçmiş</h1>
- ${S.hist.length?S.hist.map((h,k)=>{if(h.type==='okey'&&h.ops)return okHist(h,k);const t=totals(h,-1,true);return`<div class="card"><div class="row sp"><b>${esc(G[h.type])}</b><span class="sub" style="margin:0">${new Date(h.date).toLocaleDateString('tr-TR')} · ${h.rounds.length} el</span></div><div style="margin:6px 0">🏆 ${esc(h.winner)}</div><div class="sub" style="margin:0">${h.team?`${esc(h.names[0])} &amp; ${esc(h.names[2])} ${t[0]+t[2]} · ${esc(h.names[1])} &amp; ${esc(h.names[3])} ${t[1]+t[3]}`:h.names.map((n,i)=>esc(n)+' '+t[i]).join(' · ')}</div><button class="link" style="color:var(--lose)" data-a="delh" data-k="${k}">Sil</button></div>`}).join(''):'<div class="empty">Henüz biten oyun yok</div>'}`}
+ ${S.hist.length?S.hist.map((h,k)=>{if(h.type==='okey'&&h.ops)return okHist(h,k);const t=totals(h,-1,true);return`<div class="card"><div class="row sp"><b>${esc(G[h.type])}</b><span class="sub" style="margin:0">${new Date(h.date).toLocaleDateString('tr-TR')} · ${h.rounds.length} el</span></div><div style="margin:6px 0">${h.yarim?'⏸ Yarım kaldı<span class="yb">istatistiğe girmez</span>':'🏆 '+esc(h.winner)}</div><div class="sub" style="margin:0">${h.team?`${esc(h.names[0])} &amp; ${esc(h.names[2])} ${t[0]+t[2]} · ${esc(h.names[1])} &amp; ${esc(h.names[3])} ${t[1]+t[3]}`:h.names.map((n,i)=>esc(n)+' '+t[i]).join(' · ')}</div><button class="link" style="color:var(--lose)" data-a="delh" data-k="${k}">Sil</button></div>`}).join(''):'<div class="empty">Henüz biten oyun yok</div>'}`}
 function openE(g,k){editing=k;if(k==='new')E={fin:-1,tier:0,col:0,gos:-1,mul:[1,1,1,1],raw:['','','',''],x:g.live.map(a=>{const s=sm(a);return s?String(s):''})};
  else{const e=g.rounds[k];E={fin:e.fin,tier:e.tier,col:e.col||0,gos:e.gos===undefined?-1:e.gos,mul:[1,1,1,1],raw:e.raw.map((v,i)=>v?String(Math.round(v*((e.mul?e.mul[i]:(e.fin>=0?M[e.tier]:1))))):''),x:e.x.map(v=>v?String(v):'')}}}
 function readE(){document.querySelectorAll('[data-e]').forEach(el=>{E.raw[+el.dataset.e]=el.value});document.querySelectorAll('[data-x]').forEach(el=>{E.x[+el.dataset.x]=el.value})}
@@ -244,7 +254,7 @@ function okeyV(){const g=S.cur,s=okScores(g),H=okHands(g),mx=Math.max(...s),mn=M
  ${gOp?`<p class="sub" style="margin:0 0 6px">Gösterge: <b>${esc(g.names[gOp.p])}</b>${gOp.col>=0?' · '+OKC[gOp.col].n+(gOp.no?' '+gOp.no:''):''} · diğerlerinden −${g.rules.gost}</p>`:''}
  ${g.names.map((n,i)=>`<div class="pc live"><div class="lh"><b>${esc(n)}</b><span class="chs"></span><span class="res ${pend[i]?'rp':''}">${pend[i]?'−'+pend[i]:'0'}</span></div><div class="lr"><button class="tg g${gOp&&gOp.p===i?' on':''}" data-a="okg" data-i="${i}">G</button>${[0,1,2,3].map(t=>`<button class="tg of" data-a="okfin" data-i="${i}" data-t="${t}">${OKT[t]}<small>−${okFinVal(g,t,g.cur.col)}</small></button>`).join('')}</div></div>`).join('')}</div>
  <h2>El el puanlar</h2><div class="card tw">${H.done.length?`<table><thead><tr><th>El</th>${g.names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody><tr><td class="k">Baş.</td>${g.names.map(()=>`<td class="k">${g.rules.start}</td>`).join('')}</tr>${H.done.map((hh,k)=>{const gp=hh.find(o=>o.k==='g'),b=hh.find(o=>o.k==='b');return`<tr class="r" data-a="okdet" data-k="${k}"><td class="k">${k+1}${b.col>=0&&ren?`<i class="dot c${OKC[b.col].c}"></i>`:''}</td>${g.names.map((_,i)=>`<td class="${b.p===i?'f':''}">${b.p===i?`<b class="mk">${MK[b.t]}</b><small class="ex">${rows[k][i]}</small>`:rows[k][i]}${gp&&gp.p===i?'<small class="ex">G</small>':''}</td>`).join('')}</tr>`}).join('')}</tbody><tfoot><tr><td class="k">Kalan</td>${s.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot></table><p class="sub" style="margin:8px 0 0">Bitiren: - normal, ✕ okey, Ç çifte, Ç✕ çifteden okey. G gösterge. Ayrıntı için bir ele dokun.</p>`:'<div class="empty">Henüz el yok</div>'}</div>`}
-function okHist(h,k){const s=okScores(h),n=h.ops.filter(o=>o.k==='b').length;return`<div class="card"><div class="row sp"><b>Okey · ${h.mode==='renkli'?'Renkli':'Klasik'}</b><span class="sub" style="margin:0">${new Date(h.date).toLocaleDateString('tr-TR')} · ${n} el</span></div><div style="margin:6px 0">🏆 ${esc(h.winner)}</div><div class="sub" style="margin:0">${h.names.map((nm,i)=>esc(nm)+' '+s[i]).join(' · ')}</div><button class="link" style="color:var(--lose)" data-a="delh" data-k="${k}">Sil</button></div>`}
+function okHist(h,k){const s=okScores(h),n=h.ops.filter(o=>o.k==='b').length;return`<div class="card"><div class="row sp"><b>Okey · ${h.mode==='renkli'?'Renkli':'Klasik'}</b><span class="sub" style="margin:0">${new Date(h.date).toLocaleDateString('tr-TR')} · ${n} el</span></div><div style="margin:6px 0">${h.yarim?'⏸ Yarım kaldı<span class="yb">istatistiğe girmez</span>':'🏆 '+esc(h.winner)}</div><div class="sub" style="margin:0">${h.names.map((nm,i)=>esc(nm)+' '+s[i]).join(' · ')}</div><button class="link" style="color:var(--lose)" data-a="delh" data-k="${k}">Sil</button></div>`}
 function awIdx(g,i){const A=g.rules.award;for(let k=g.live[i].length-1;k>=0;k--){const v=g.live[i][k];if(A&&(v===-A||v===-2*A||v===-4*A))return k}return -1}
 function awVal(g,i){const k=awIdx(g,i);return k<0?g.rules.award:-g.live[i][k]}
 function awCycle(g,i){const A=g.rules.award,k=awIdx(g,i);let nv=-A;if(k>=0){const cur=-g.live[i][k]/A;nv=-A*(cur>=4?1:cur*2);g.live[i].splice(k,1);g.lk[i].splice(k,1)}g.live[i].push(nv);g.lk[i].push(0);g.last=i;save()}
@@ -288,7 +298,7 @@ A.addEventListener('click',e=>{
  else if(a==='resume')view='game';
  else if(a==='new'){setup={type:b.dataset.k,hands:11,team:!!(S.last&&S.last.team),names:S.last?[...S.last.names]:['Oyuncu 1','Oyuncu 2','Oyuncu 3','Oyuncu 4'],rules:{...DR,...(b.dataset.k==='81'?{fin:25,fin2:50,fin3:100,award:100,pen:81,def:100,free:0}:b.dataset.k==='perisan'?{pr:1,cols:[6,5,4,3],gos:[60,50,40,30],fin:10,fin2:100,fin3:200,award:0,pen:0,def:0,free:0}:{})}};if(b.dataset.k==='okey'){setup.mode='klasik';setup.rules={start:20,n1:2,n2:4,n3:4,n4:8,gost:1,mult:2}}view='setup'}
  else if(a==='start'){const go=()=>{S.cur={id:Date.now(),type:setup.type,names:setup.names.map((n,k)=>n.trim()||'Oyuncu '+(k+1)),rules:setup.rules,team:setup.team,hands:setup.hands,rounds:[],live:[[],[],[],[]],lk:[[],[],[],[]],hand:{fin:-1,tier:0,raw:['','','',''],mul:[1,1,1,1],col:-1,gos:-1,cf:[0,0,0,0]}};if(setup.type==='okey')Object.assign(S.cur,{mode:setup.mode,ops:[],redo:[],cur:{col:-1,no:0},team:false,hands:0});S.last={type:S.cur.type,names:S.cur.names,team:S.cur.team,hands:S.cur.hands};setup=null;view='game';editing=null;save()};
-  if(S.cur){ask('Devam eden oyun silinip yenisi başlayacak.','Başlat',go);return}go()}
+  if(S.cur&&played(S.cur)){ask3(`Devam eden <b>${esc(G[S.cur.type])}</b> oyunu var. Yenisine başlamadan önce ne yapalım?`,go);return}S.cur=null;go()}
  else if(a==='addr'){openE(g,'new');f=true}
  else if(a==='edit')openE(g,+b.dataset.k);
  else if(a==='cancel')editing=null;
@@ -315,9 +325,9 @@ A.addEventListener('click',e=>{
  else if(a==='delr'){const k=editing;ask('Bu el silinsin mi?','Sil',()=>{g.rounds.splice(k,1);editing=null;save()});return}
  else if(a==='finish'){
   if(g.type==='okey'){if(!g.ops.length){ask('Hiç işlem yok. Oyun silinsin mi?','Sil',()=>{S.cur=null;view='home';editing=null;save()});return}
-   ask('Oyun bitirilsin ve geçmişe kaydedilsin mi?','Bitir',()=>{const s=okScores(g),mx=Math.max(...s);S.hist.unshift({...g,date:Date.now(),winner:(okOver(g)?okOver(g).won:g.names.filter((_,k)=>s[k]===mx)).join(' & ')});S.cur=null;view='hist';editing=null;save()});return}
+   askF(()=>{const s=okScores(g),mx=Math.max(...s);S.hist.unshift({...g,date:Date.now(),winner:(okOver(g)?okOver(g).won:g.names.filter((_,k)=>s[k]===mx)).join(' & ')});S.cur=null;view='hist';editing=null;save()});return}
   if(!g.rounds.length&&!g.live.some(x=>x.length)){ask('Hiç puan yok. Oyun silinsin mi?','Sil',()=>{S.cur=null;view='home';editing=null;save()});return}
-  ask('Oyun bitirilsin ve geçmişe kaydedilsin mi?','Bitir',()=>{const t=totals(g,-1,true),o=t.map((v,k)=>k).sort((x,y)=>t[x]-t[y]||x-y);
+  askF(()=>{const t=totals(g,-1,true),o=t.map((v,k)=>k).sort((x,y)=>t[x]-t[y]||x-y);
    S.hist.unshift({...g,date:Date.now(),winner:(g.team?(t[0]+t[2]<=t[1]+t[3]?[0,2]:[1,3]):o.slice(0,2)).map(k=>g.names[k]).join(' & ')});S.cur=null;view='hist';editing=null;save()});return}
  else if(a==='delh'){const k=+b.dataset.k;ask('Kayıt silinsin mi?','Sil',()=>{S.hist.splice(k,1);save()});return}
  render();if(f)focusFirst();
