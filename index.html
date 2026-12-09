@@ -113,6 +113,11 @@ small.ex{display:block;font-size:10px;color:var(--mut);font-weight:500}
 td.k:first-child{font-size:16px;font-weight:800;color:var(--ink);background:var(--chip)}
 .yb{display:inline-block;background:var(--chip);color:var(--mut);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}
 .dlg .col3{display:flex;flex-direction:column;gap:8px}.dlg .col3 small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.hp{max-width:380px}.hp h3{margin:0 0 4px;font-size:18px}.hp .hv{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 8px;margin:10px 0;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;pointer-events:none}
+.hp .hv .tg{flex:0 0 auto;min-width:40px;padding:9px 8px}.hp .hv .ar{color:var(--mut);font-weight:800}.hp .hd{font-size:14px;line-height:1.45;margin:0 0 12px;font-weight:500}.hp .hd b{color:var(--acc)}
+.hp .dots{display:flex;gap:5px;justify-content:center;margin:0 0 12px}.hp .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.hp .dots i.on{background:var(--acc)}
+.qh{width:30px;height:30px;border-radius:50%;border:2px solid var(--acc)!important;padding:0!important;font-size:17px;margin-right:6px;vertical-align:middle}.hp .hv .tg.of{flex:1 1 0}
+.hp .hv .tg.of{text-align:center}.hp .hv input{flex:0 0 70px!important;max-width:70px;min-width:70px!important;width:70px;text-align:center;padding:9px 2px}.hp .hv .btn{padding:9px 10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -140,7 +145,29 @@ function played(g){return g.type==='okey'?(g.ops||[]).length>0:(g.rounds.length>
 function yarim(){const g=S.cur;if(!g)return;if(played(g))S.hist.unshift({...g,date:Date.now(),yarim:1,winner:''});S.cur=null;save()}
 function askF(fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>Oyun bitirilsin mi?</p><div class="col3"><button class="btn full" id="yes">Bitir ve kaydet<small>Kazanan yazılır, istatistiğe girer</small></button><button class="btn sec full" id="yy">Yarım bırak<small>Geçmişte "yarım" olarak durur, istatistiğe girmez</small></button><button class="btn sec full" id="no">Vazgeç</button></div></div></div>`;
  $('#no').onclick=()=>{MO.innerHTML=''};$('#yes').onclick=()=>{MO.innerHTML='';fn();render()};$('#yy').onclick=()=>{MO.innerHTML='';yarim();view='hist';editing=null;render()}}
-function calc(g,e){const P=g.rules.pr,c=P?g.rules.cols[e.col||0]:1;return g.names.map((_,i)=>{let v=e.fin===i?-fins(g)[e.tier]*c:(+e.raw[i]||0)*c*(e.mul?e.mul[i]:(e.fin>=0?M[e.tier]:1));if(P&&e.gos===i)v-=(g.rules.gos||[0,0,0,0])[e.col||0];return v+(+e.x[i]||0)})}
+function helpS(t){const T=(c,x)=>`<span class="tg ${c}">${x}</span>`,ar='<span class="ar">→</span>',B=x=>`<span class="btn">${x}</span>`;
+ if(t==='okey')return[
+ ['Okey nasıl yazılır?',`<span style="font-size:40px">🀄</span>`,'Herkes <b>20</b> puandan (Renkli: 40) başlar, bitiren oyuncu diğer üçünden puan düşer. İki kişi 0 veya altına inince oyun biter.'],
+ ['G = Gösterge',T('g on','G'),'Elinde göstergeyi gösteren oyuncunun <b>G</b> tuşuna bas. Diğer üç oyuncudan <b>−1</b> düşer. Her elde bir kez yapılır. Yanlış bastıysan tekrar bas, kalkar.'],
+ ['Eli bitiren',`<span class="tg of">Normal<small>−2</small></span><span class="tg of">Okey<small>−4</small></span><span class="tg of">Çifte<small>−4</small></span><span class="tg of">Ç+Okey<small>−8</small></span>`,'Eli kim bitirdiyse <b>onun satırında</b> nasıl bitirdiğine bas. <b>Okey attıysan</b> "Okey"e, çifte bitirdiysen "Çifte"ye, çifte gidip okey attıysan "Ç+Okey"e. Basınca el kaydedilir, sonraki ele geçilir.'],
+ ['Renkli Okey',`<span class="seg" style="flex:1"><button class="col c2">Kırmızı<small>×2</small></button><button class="col c1">Mavi<small>×1</small></button></span>`,'Renkli oyunda eli bitirmeden önce <b>göstergenin rengini</b> seç. Kırmızı ve siyahta cezalar <b>×2</b> olur.'],
+ ['Hata mı yaptın?',`<span class="btn sec">↶ Geri al</span><span class="btn sec">↷ İleri al</span>`,'<b>Geri al</b> son işlemi siler. Alttaki tabloda bir ele dokunursan o elin ayrıntısını görürsün. Tabloda <b>-</b> normal, <b>✕</b> okey, <b>Ç</b> çifte, <b>Ç✕</b> çifteden okey demek.']];
+ const pr=t==='perisan',L=[];
+ L.push(['Hızlı yazım',`<span style="font-size:40px">✍️</span>`,'Her el <b>tek ekranda</b> yazılır. Üstteki kutular toplam puanı gösterir: <b>yeşil</b> kazananlar, <b>kırmızı</b> kaybedenler. En düşük puan kazanır.']);
+ if(pr)L.push(['Önce renk',`<span class="seg" style="flex:1"><button class="col c0">Sarı<small>×6</small></button><button class="col c1">Mavi<small>×5</small></button></span>`,'Her elin başında <b>açılan rengi</b> seç. Elde kalanlar bu katsayıyla çarpılır. Renk seçmeden el kaydedilmez.']);
+ L.push(['B = Bitiren',T('b','B')+ar+T('b on s0','B')+ar+T('b on s1','Ç/O')+ar+T('b on s2','ÇÇ'),'Eli bitiren oyuncunun <b>B</b> tuşuna bas. <b>Okey atarak veya çifte</b> bitirdiyse bir daha bas (<b>Ç/O</b>, cezalar ×2). <b>Çifteden okey</b> için üçüncü kez bas (<b>ÇÇ</b>, ×4). Dördüncü basış iptal eder.']);
+ if(pr)L.push(['G = Gösterge',T('g on','G'),'Göstergeyi gösteren oyuncunun <b>G</b> tuşuna bas, renge göre ödül düşer.']);
+ else L.push(['Cezalar ve ödül',T('p','+'+(t==='81'?81:101))+T('a','−100')+(t==='81'?'':'<input placeholder="×10" value="3">'+B('Ekle')),'<b>+'+(t==='81'?81:101)+'</b> işler cezası, <b>−100</b> açma ödülü ekler. '+(t==='81'?'':'Serbest ceza için kutuya <b>adet</b> yaz, <b>Ekle</b>ye bas: 3 yazarsan +30 eklenir. ')+'Eklenen cezaya dokunursan silinir.']);
+ L.push(['Elde kalan',`<input placeholder="elde" value="45">${T('c on','Ç')}`,'Oyuncunun elinde kalan taş toplamını yaz. O oyuncu <b>çifteye gittiyse Ç</b>ye bas, elde kalanı ikiye katlar.']);
+ L.push(['El bitti, Kaydet',B('El bitti')+B('Kaydet'),'<b>El bitti</b>, hiç açamayanlara varsayılan cezayı ('+(pr?'ayarlardaki':t==='81'?'100':'200')+') yazar. Kontrol et, sonra <b>Kaydet</b>. Yanlış girdiğin bir eli alttaki tabloda ona dokunarak düzeltebilirsin.']);
+ return L}
+let HS=null;
+function help(t){HS={t,i:0};paintH()}
+function paintH(){const L=helpS(HS.t),i=HS.i,x=L[i],last=i===L.length-1;
+ MO.innerHTML=`<div class="ov"><div class="dlg hp"><div class="row sp"><h3>${x[0]}</h3><span class="sub" style="margin:0">${i+1}/${L.length}</span></div><div class="hv"><div class="lr" style="justify-content:center;margin:0;width:100%">${x[1]}</div></div><p class="hd">${x[2]}</p><div class="dots">${L.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="row">${i?'<button class="btn sec full" id="hb">← Geri</button>':'<button class="btn sec full" id="hx">Atla</button>'}<button class="btn full" id="hn">${last?'Anladım 👍':'İleri →'}</button></div></div></div>`;
+ const done=()=>{MO.innerHTML='';S.seen=S.seen||{};S.seen[HS.t]=1;HS=null;save()};
+ $('#hn').onclick=()=>{if(last)done();else{HS.i++;paintH()}};if($('#hb'))$('#hb').onclick=()=>{HS.i--;paintH()};if($('#hx'))$('#hx').onclick=done}
+function calc(g,e){const P=g.rules.pr,ec=e.col===undefined?0:e.col,c=P&&ec>=0?g.rules.cols[ec]:1;return g.names.map((_,i)=>{let v=e.fin===i?-fins(g)[e.tier]*c:(+e.raw[i]||0)*c*(e.mul?e.mul[i]:(e.fin>=0?M[e.tier]:1));if(P&&e.gos===i&&ec>=0)v-=(g.rules.gos||[0,0,0,0])[ec];return v+(+e.x[i]||0)})}
 function totals(g,skip,live){return g.names.map((_,i)=>g.rounds.reduce((a,r,k)=>k===skip?a:a+r.r[i],0)+(live?sm(g.live[i]):0))}
 function paint(t,started){const g=S.cur;if(g.team){const tt=[t[0]+t[2],t[1]+t[3]],w=tt[0]<tt[1]?0:1;tt.forEach((v,i)=>{const el=$('#pb'+i);if(!el)return;$('#pt'+i).textContent=v;$('#pd'+i).textContent=g.names[i]+' '+t[i]+' · '+g.names[i+2]+' '+t[i+2];el.className='pb'+(started&&tt[0]!==tt[1]?(i===w?' w':' l'):'')});return}const o=t.map((v,i)=>i).sort((a,b)=>t[a]-t[b]||a-b);
  t.forEach((v,i)=>{const el=$('#pb'+i);if(!el)return;$('#pt'+i).textContent=v;el.className='pb'+(started?(o.indexOf(i)<2?' w':' l'):'')})}
@@ -150,7 +177,7 @@ function live(){const g=S.cur;if(!g||g.type==='okey')return;let t,st,px;
  else{const r=handRow(g),ci=Math.max(g.hand.col,0);t=totals(g,-1,true);px=g.live.map(sm);if(g.hand.fin>=0){const d=fins(g)[g.hand.tier]*(g.rules.pr?g.rules.cols[ci]:1);t[g.hand.fin]-=d;px[g.hand.fin]-=d}if(g.rules.pr&&g.hand.gos>=0){const d=g.rules.gos[ci];t[g.hand.gos]-=d;px[g.hand.gos]-=d}if(g.rules.pr){t=totals(g,-1,false).map((v,i)=>v+r[i]);px=r.slice()}st=g.rounds.length>0||px.some(v=>v);r.forEach((v,i)=>{const e=$('#hr'+i);if(e){e.textContent=sg(v);e.className='res '+(v>0?'rp':v<0?'rn':'')}})}
  paint(t,st);if(S.cur.team)px=[px[0]+px[2],px[1]+px[3]];px.forEach((v,i)=>{const e=$('#px'+i);if(e)e.textContent=v?'el '+sg(v):' '});
  let zz=g.names.map((_,i)=>czt(g,i));if(g.team)zz=[zz[0]+zz[2],zz[1]+zz[3]];zz.forEach((v,i)=>{const e=$('#pz'+i);if(e)e.textContent=v?'ceza '+sg(v):' '})}
-function render(){const y=scrollY;({home:home,setup:setupV,game:gameV,hist:histV,stat:statV})[view]();if(view==='game'){live();scrollTo(0,y)}}
+function render(){const y=scrollY;({home:home,setup:setupV,game:gameV,hist:histV,stat:statV})[view]();if(view==='game'){live();scrollTo(0,y);if(!HS&&!MO.innerHTML&&!(S.seen&&S.seen[S.cur.type]))help(S.cur.type)}}
 function home(){
  A.innerHTML=`<h1>Yazboz</h1><p class="sub">Kağıt kalem yerine, puanlar cebinde.</p>
  ${S.cur?`<div class="card row sp"><div><b>${esc(G[S.cur.type])}</b> devam ediyor<div class="sub" style="margin:0">${S.cur.type==='okey'?S.cur.ops.filter(o=>o.k==='b').length:S.cur.rounds.length} el oynandı</div></div><button class="btn" data-a="resume">Devam et</button></div>`:''}
@@ -184,7 +211,7 @@ function entryV(g){const isNew=editing==='new',R=g.rules;
  ${R.pr?'':`<div><label>Ekstra cezalar toplamı</label><input data-x="${i}" type="number" inputmode="numeric" enterkeyhint="next" value="${esc(E.x[i])}"></div>`}</div></div>`).join('')}
  <div class="row" style="margin-top:10px"><button class="btn full" data-a="saver">Kaydet</button>${isNew?'':'<button class="btn bad" data-a="delr">Sil</button>'}</div></div>`}
 function gameV(){if(S.cur.type==='okey')return okeyV();const g=S.cur,t=totals(g,-1,false);
- A.innerHTML=`<div class="top"><button class="link" data-a="home">← Ana sayfa</button><button class="link" data-a="dice" style="font-size:28px;padding:0 14px;line-height:1">🎲</button><button class="link" data-a="finish">Oyunu bitir</button></div>
+ A.innerHTML=`<div class="top"><button class="link" data-a="home">← Ana sayfa</button><span><button class="link qh" data-a="help">?</button><button class="link" data-a="dice" style="font-size:28px;padding:0 10px;line-height:1">🎲</button></span><button class="link" data-a="finish">Oyunu bitir</button></div>
  <h1>${esc(G[g.type])} <span class="sub">${g.rounds.length}${g.hands?'/'+g.hands:''} el</span></h1>
  ${g.team?`<div class="board two">${[0,1].map(i=>`<div class="pb" id="pb${i}"><div class="n">${esc(g.names[i])} &amp; ${esc(g.names[i+2])}</div><div class="t" id="pt${i}">0</div><div class="pd" id="pd${i}"> </div><div class="px" id="px${i}"> </div><div class="pz" id="pz${i}"> </div></div>`).join('')}</div>`:`<div class="board">${g.names.map((n,i)=>`<div class="pb" id="pb${i}"><div class="n">${esc(n)}</div><div class="t" id="pt${i}">0</div><div class="px" id="px${i}"> </div><div class="pz" id="pz${i}"> </div></div>`).join('')}</div>`}
  ${editing===null?liveV(g):entryV(g)}
@@ -216,7 +243,7 @@ function roll(){
  const go=()=>{if(busy)return;busy=true;d.classList.add('spin');const iv=setInterval(()=>{d.textContent=f()},80);
   setTimeout(()=>{clearInterval(iv);d.classList.remove('spin');d.textContent=f();busy=false},900)};
  d.onclick=go;ov.onclick=e=>{if(e.target===ov)MO.innerHTML=''};go()}
-function handRow(g){const h=g.hand;return calc(g,{fin:h.fin,tier:h.tier,raw:h.raw,mul:h.mul,x:g.live.map(sm),col:Math.max(h.col,0),gos:h.gos})}
+function handRow(g){const h=g.hand;return calc(g,{fin:h.fin,tier:h.tier,raw:h.raw,mul:h.mul,x:g.live.map(sm),col:h.col,gos:h.gos})}
 function defD(g){return g.rules.def===0?'':String(g.rules.def??200)}
 function unscale(g){const h=g.hand,f=M[h.tier];if(f>1)h.raw=h.raw.map(v=>v===''?'':String(Math.round(v/f)))}
 function setFin(g,i){const h=g.hand,D=defD(g),m=g.team?(i+2)%4:-1;unscale(g);h.cf[i]=0;h.fin=i;h.tier=0;h.raw=h.raw.map((v,k)=>k===i?'':k===m?(v===D?'':v):(v===''?D:v));h.mul=[1,1,1,1]}
@@ -244,7 +271,7 @@ function okSetup(){const s=setup,r=s.rules,ren=s.mode==='renkli';
  <div class="card"><b>Puanlar</b><p class="sub">Hepsi değiştirilebilir. Bitiş puanları diğer üç oyuncudan düşer.</p><div class="grid">${f('start','Başlangıç puanı')}${f('n1','Normal bitiş')}${f('n2','Okey atarak')}${f('n3','Çifte bitiş')}${f('n4','Çifteden okey')}${f('gost','Gösterge cezası')}${ren?f('mult','Kırmızı/siyah çarpanı'):''}</div></div>`}
 function okeyV(){const g=S.cur,s=okScores(g),H=okHands(g),mx=Math.max(...s),mn=Math.min(...s),ren=g.mode==='renkli',cur=H.cur;
  const pend=g.names.map((_,i)=>cur.reduce((a,o)=>a+o.d[i],0)),gOp=cur.find(o=>o.k==='g');const rows=[];{const c=g.names.map(()=>g.rules.start);H.done.forEach(hh=>{hh.forEach(o=>o.d.forEach((v,i)=>{c[i]-=v}));rows.push([...c])})}const MK=['-','✕','Ç','Ç✕'],ov=okOver(g);
- A.innerHTML=`<div class="top"><button class="link" data-a="home">← Ana sayfa</button><button class="link" data-a="dice" style="font-size:28px;padding:0 14px;line-height:1">🎲</button><button class="link" data-a="finish">Oyunu bitir</button></div>
+ A.innerHTML=`<div class="top"><button class="link" data-a="home">← Ana sayfa</button><span><button class="link qh" data-a="help">?</button><button class="link" data-a="dice" style="font-size:28px;padding:0 10px;line-height:1">🎲</button></span><button class="link" data-a="finish">Oyunu bitir</button></div>
  <h1>Okey <span class="sub">${ren?'Renkli':'Klasik'} · ${H.done.length+1}. el</span></h1>
  <div class="board">${g.names.map((n,i)=>`<div class="pb${mx!==mn?(s[i]===mx?' bl':s[i]===mn?' l':''):''}"><div class="n">${esc(n)}</div><div class="t">${s[i]}</div><div class="px">${s[i]<=0?'kaybetti':pend[i]?'el −'+pend[i]:' '}</div></div>`).join('')}</div>
  ${ov?`<div class="card" style="border-color:var(--lose)"><b>🏁 Oyun bitti</b><br>Kazananlar: <b>${ov.won.map(esc).join(' ve ')}</b><br><span class="sub">Kaybedenler: ${ov.lost.map(esc).join(', ')}. Yanlışlık varsa Geri al, yoksa Oyunu bitir.</span></div>`:''}
@@ -291,6 +318,7 @@ A.addEventListener('click',e=>{
  else if(a==='hist')view='hist';
  else if(a==='stat')view='stat';
  else if(a==='dice'){roll();return}
+ else if(a==='help'){help(S.cur.type);return}
  else if(a==='mode'){setup.team=b.dataset.v==='1'}
  else if(a==='hands'){setup.hands=+b.dataset.v}
  else if(a==='mul'){readE();E.mul[i]=E.mul[i]>=4?1:E.mul[i]*2}
