@@ -35,9 +35,9 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .link{background:none;border:0;color:var(--acc);font-weight:700;padding:6px 0}
 .top{display:flex;justify-content:space-between;align-items:center}
 .board{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 0;background:var(--bg)}
-.pb{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:4px 2px;text-align:center;min-width:0}
-.pb .n{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pb .t{font-family:Georgia,serif;font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.pb{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 2px 7px;text-align:center;min-width:0}
+.pb .n{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb .t{font-family:Georgia,serif;font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .pb.w{background:var(--winbg);border-color:var(--win);color:var(--win)}
 .pb.l{background:var(--losebg);border-color:var(--lose);color:var(--lose)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -56,7 +56,7 @@ th{font-size:12px;color:var(--mut)}
 td.k{color:var(--mut);font-size:12px}
 tr.r{cursor:pointer}
 td.f{color:var(--win);font-weight:800}
-tfoot td{font-weight:800;border-bottom:0}
+tfoot td{font-weight:800;border-bottom:0}tfoot tr.sx td{font-weight:600;font-size:13px;color:var(--mut)}tfoot tr.sx td.rp{color:var(--lose)}tfoot tr.sx td.rn{color:var(--win)}
 .empty{color:var(--mut);text-align:center;padding:18px 0}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 .dlg{background:var(--card);color:var(--ink);border-radius:16px;padding:18px;max-width:340px;width:100%;border:1px solid var(--line)}
@@ -68,11 +68,11 @@ tfoot td{font-weight:800;border-bottom:0}
 .ch.new{outline:3px solid #f2b632;outline-offset:1px;font-weight:700}
 .rp{color:var(--lose)!important}.rn{color:var(--win)!important}
 .lr .tg.p{background:var(--losebg);color:var(--lose)}.lr .tg.a{background:var(--winbg);color:var(--win)}
-.board.two{grid-template-columns:1fr 1fr}.board.two .t{font-size:34px}.board.two .n{font-size:13px}.pd{font-size:11px;font-weight:600;min-height:14px}
+.board.two{grid-template-columns:1fr 1fr}.board.two .t{font-size:40px}.board.two .n{font-size:15px}.pd{font-size:11px;font-weight:600;min-height:14px}
 .die{width:130px;height:130px;margin:0 auto;border:3px solid var(--acc);border-radius:24px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:84px;font-weight:700;color:var(--acc);background:var(--bg);user-select:none;cursor:pointer}
 .die.spin{animation:rl .45s linear infinite}
 @keyframes rl{to{transform:rotate(360deg)}}
-.pb .px{font-size:10px;min-height:12px;font-weight:600}
+.pb .px{font-size:12px;min-height:15px;font-weight:600}
 .row input{min-width:0}
 .seg button.col{border-width:2px}
 .seg button.col.c0{background:#f2c230;color:#2b1d00}.seg button.col.c1{background:#2f6fd0;color:#fff}.seg button.col.c2{background:#c8402f;color:#fff}.seg button.col.c3{background:#2a2a2a;color:#fff}
@@ -93,7 +93,7 @@ small.ex{display:block;font-size:10px;color:var(--mut);font-weight:500}
 .lr .tg.b{padding:9px 10px;font-size:15px;min-width:46px}
 .tg.b.s1{background:#f2b632;color:#2b1d00;border-color:#f2b632}.tg.b.s2{background:#c8402f;color:#fff;border-color:#c8402f}
 .czr td{font-size:13px;font-weight:600;border-top:1px dashed var(--line);padding-top:6px}
-.pz{font-size:10px;min-height:12px;font-weight:700;color:var(--lose)}
+.pz{font-size:13px;min-height:16px;margin-top:2px;font-weight:800;color:var(--lose)}
 .lr .tg.g{min-width:40px;font-weight:800}.lr .tg.g.on{background:#f2b632;color:#2b1d00;border-color:#f2b632}
 .lr input[data-h]{flex:1 1 44px;min-width:44px}.lr .tg.c{flex:0 0 auto;min-width:32px;padding:9px 4px;font-weight:800}.lr .tg.c.on{background:#f2b632;color:#2b1d00;border-color:#f2b632}
 .lr .tg.b{padding:9px 6px;font-size:14px;min-width:34px}
@@ -176,7 +176,7 @@ function live(){const g=S.cur;if(!g||g.type==='okey')return;let t,st,px;
  else if(editing!==null){const r=calc(g,E);r.forEach((v,i)=>{const e=$('#res'+i);if(e)e.textContent='= '+v});t=totals(g,editing,true).map((v,i)=>v+r[i]);px=Z();st=true}
  else{const r=handRow(g),ci=Math.max(g.hand.col,0);t=totals(g,-1,true);px=g.live.map(sm);if(g.hand.fin>=0){const d=fins(g)[g.hand.tier]*(g.rules.pr?g.rules.cols[ci]:1);t[g.hand.fin]-=d;px[g.hand.fin]-=d}if(g.rules.pr&&g.hand.gos>=0){const d=g.rules.gos[ci];t[g.hand.gos]-=d;px[g.hand.gos]-=d}if(g.rules.pr){t=totals(g,-1,false).map((v,i)=>v+r[i]);px=r.slice()}st=g.rounds.length>0||px.some(v=>v);r.forEach((v,i)=>{const e=$('#hr'+i);if(e){e.textContent=sg(v);e.className='res '+(v>0?'rp':v<0?'rn':'')}})}
  paint(t,st);if(S.cur.team)px=[px[0]+px[2],px[1]+px[3]];px.forEach((v,i)=>{const e=$('#px'+i);if(e)e.textContent=v?'el '+sg(v):' '});
- let zz=g.names.map((_,i)=>czt(g,i));if(g.team)zz=[zz[0]+zz[2],zz[1]+zz[3]];zz.forEach((v,i)=>{const e=$('#pz'+i);if(e)e.textContent=v?'ceza '+sg(v):' '})}
+ let zz=g.names.map((_,i)=>g.rounds.reduce((a,r,k)=>k===editing?a:a+(r.x[i]||0),0)+(editing===null?sm(g.live[i]):0));if(g.team)zz=[zz[0]+zz[2],zz[1]+zz[3]];zz.forEach((v,i)=>{const e=$('#pz'+i);if(e)e.textContent=v?'ekstra '+sg(v):' '})}
 function render(){const y=scrollY;({home:home,setup:setupV,game:gameV,hist:histV,stat:statV})[view]();if(view==='game'){live();scrollTo(0,y);if(!HS&&!MO.innerHTML&&!(S.seen&&S.seen[S.cur.type]))help(S.cur.type)}}
 function home(){
  A.innerHTML=`<h1>Yazboz</h1><p class="sub">Kağıt kalem yerine, puanlar cebinde.</p>
@@ -215,7 +215,7 @@ function gameV(){if(S.cur.type==='okey')return okeyV();const g=S.cur,t=totals(g,
  <h1>${esc(G[g.type])} <span class="sub">${g.rounds.length}${g.hands?'/'+g.hands:''} el</span></h1>
  ${g.team?`<div class="board two">${[0,1].map(i=>`<div class="pb" id="pb${i}"><div class="n">${esc(g.names[i])} &amp; ${esc(g.names[i+2])}</div><div class="t" id="pt${i}">0</div><div class="pd" id="pd${i}"> </div><div class="px" id="px${i}"> </div><div class="pz" id="pz${i}"> </div></div>`).join('')}</div>`:`<div class="board">${g.names.map((n,i)=>`<div class="pb" id="pb${i}"><div class="n">${esc(n)}</div><div class="t" id="pt${i}">0</div><div class="px" id="px${i}"> </div><div class="pz" id="pz${i}"> </div></div>`).join('')}</div>`}
  ${editing===null?liveV(g):entryV(g)}
- <h2>El el puanlar</h2><div class="card tw">${g.rounds.length?`<table><thead><tr><th>El</th>${g.names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${g.rounds.map((r,k)=>`<tr class="r" data-a="edit" data-k="${k}"><td class="k">${k+1}${g.rules.pr?`<i class="dot c${r.col||0}"></i>`:''}</td>${r.r.map((v,i)=>`<td class="${r.fin===i?'f':''}">${v}${r.x[i]?`<small class="ex ${r.x[i]>0?'rp':'rn'}">ekstra ${sg(r.x[i])}</small>`:''}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td class="k">Σ</td>${t.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot></table><p class="sub" style="margin:8px 0 0">Düzeltmek için bir ele dokun. Yeşil: bitiren.</p>`:'<div class="empty">Henüz el yok</div>'}</div>`}
+ <h2>El el puanlar</h2><div class="card tw">${g.rounds.length?`<table><thead><tr><th>El</th>${g.names.map(n=>`<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${g.rounds.map((r,k)=>`<tr class="r" data-a="edit" data-k="${k}"><td class="k">${k+1}${g.rules.pr?`<i class="dot c${r.col||0}"></i>`:''}</td>${r.r.map((v,i)=>`<td class="${r.fin===i?'f':''}">${v-(r.x[i]||0)}</td>`).join('')}</tr>`).join('')}</tbody><tfoot>${(()=>{const xs=g.names.map((_,i)=>g.rounds.reduce((a,r)=>a+(r.x[i]||0),0));return xs.some(v=>v)?`<tr class="sx"><td class="k">El</td>${t.map((v,i)=>`<td>${v-xs[i]}</td>`).join('')}</tr><tr class="sx"><td class="k">Eks.</td>${xs.map(v=>`<td class="${v>0?'rp':v<0?'rn':''}">${v?sg(v):'0'}</td>`).join('')}</tr>`:''})()}<tr><td class="k">Σ</td>${t.map(v=>`<td>${v}</td>`).join('')}</tr></tfoot></table><p class="sub" style="margin:8px 0 0">Düzeltmek için bir ele dokun. Yeşil: bitiren.</p>`:'<div class="empty">Henüz el yok</div>'}</div>`}
 function statV(){
  const P={},key=n=>String(n).trim().toLocaleLowerCase('tr'),get=n=>P[key(n)]||(P[key(n)]={name:String(n).trim(),g:0,w:0,fin:0,big:0,gos:0,sum:0,sn:0,t:{}});
  S.hist.forEach(h=>{if(h.yarim)return;const win=String(h.winner||'').split(' & ').map(key),ok=h.type==='okey'&&h.ops,sc=ok?okScores(h):(h.rounds?totals(h,-1,true):[]);
