@@ -36,7 +36,7 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .top{display:flex;justify-content:space-between;align-items:center}
 .board{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px 0;background:var(--bg)}
 .pb{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 2px 7px;text-align:center;min-width:0}
-.pb .n{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb .n{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pb .t{font-family:Georgia,serif;font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 .pb.w{background:var(--winbg);border-color:var(--win);color:var(--win)}
 .pb.l{background:var(--losebg);border-color:var(--lose);color:var(--lose)}
@@ -52,7 +52,7 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line);font-size:15px}
-th{font-size:12px;color:var(--mut)}
+th{font-size:14px;font-weight:800;color:var(--ink)}
 td.k{color:var(--mut);font-size:12px}
 tr.r{cursor:pointer}
 td.f{color:var(--win);font-weight:800}
@@ -68,7 +68,7 @@ tfoot td{font-weight:800;border-bottom:0}tfoot tr.sx td{font-weight:600;font-siz
 .ch.new{outline:3px solid #f2b632;outline-offset:1px;font-weight:700}
 .rp{color:var(--lose)!important}.rn{color:var(--win)!important}
 .lr .tg.p{background:var(--losebg);color:var(--lose)}.lr .tg.a{background:var(--winbg);color:var(--win)}
-.board.two{grid-template-columns:1fr 1fr}.board.two .t{font-size:40px}.board.two .n{font-size:15px}.pd{font-size:11px;font-weight:600;min-height:14px}
+.board.two{grid-template-columns:1fr 1fr}.board.two .t{font-size:40px}.board.two .n{font-size:18px}.pd{font-size:11px;font-weight:600;min-height:14px}
 .die{width:130px;height:130px;margin:0 auto;border:3px solid var(--acc);border-radius:24px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:84px;font-weight:700;color:var(--acc);background:var(--bg);user-select:none;cursor:pointer}
 .die.spin{animation:rl .45s linear infinite}
 @keyframes rl{to{transform:rotate(360deg)}}
@@ -76,12 +76,12 @@ tfoot td{font-weight:800;border-bottom:0}tfoot tr.sx td{font-weight:600;font-siz
 .row input{min-width:0}
 .seg button.col{border-width:2px}
 .seg button.col.c0{background:#f2c230;color:#2b1d00}.seg button.col.c1{background:#2f6fd0;color:#fff}.seg button.col.c2{background:#c8402f;color:#fff}.seg button.col.c3{background:#2a2a2a;color:#fff}
-.seg button.col.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}.seg .col small{color:inherit;opacity:.85}
+.seg button.col{position:relative}.seg button.col.on{border-color:#fff;box-shadow:0 0 0 3px var(--acc);font-weight:800;z-index:1}.seg button.col.on::after{content:'✓';position:absolute;top:-9px;right:-7px;width:22px;height:22px;line-height:22px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:14px;font-weight:900;box-shadow:0 0 0 2px #fff}.seg:has(.col.on) button.col:not(.on){opacity:.35}.seg .col small{color:inherit;opacity:.85}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px}.dot.c0{background:#f2c230}.dot.c1{background:#2f6fd0}.dot.c2{background:#c8402f}.dot.c3{background:#2a2a2a}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 small.ex{display:block;font-size:10px;color:var(--mut);font-weight:500}
-.pc.live{padding:7px 0}.lh{display:flex;align-items:center;gap:6px}.lh .chs{flex:1;display:flex;flex-wrap:wrap;gap:3px;margin:0}.lh .ch{margin:0;padding:3px 8px;font-size:12px}.lh .res{font-size:18px}
+.pc.live{padding:7px 0}.lh{display:flex;align-items:center;gap:6px}.lh .chs{flex:1;display:flex;flex-wrap:wrap;gap:3px;margin:0}.lh .ch{margin:0;padding:3px 8px;font-size:12px}.lh .res{font-size:18px}.lh>b{font-size:17px}.pc .row.sp>b{font-size:17px}
 .lr{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;align-items:center}
 .lg{display:flex;gap:4px;align-items:center}.lg:first-child{flex:1 1 auto}
 .lr .tg.b{padding:9px 12px;font-size:14px;font-weight:800;min-width:42px}
@@ -129,7 +129,7 @@ const CN=['Sarı','Mavi','Kırmızı','Siyah'];
 const M=[1,2,4],sm=a=>a.reduce((x,y)=>x+y,0),Z=()=>[0,0,0,0];
 let S={cur:null,hist:[]};
 try{const x=localStorage.getItem('yazboz2');if(x)S=JSON.parse(x)}catch(e){}
-const fix=g=>{g.live=g.live||[[],[],[],[]];g.lk=g.lk||g.live.map(a=>a.map(()=>0));g.hand=g.hand||{fin:-1,tier:0,raw:['','','',''],mul:[1,1,1,1]};if(g.hand.col===undefined)g.hand.col=-1;if(!g.hand.cf)g.hand.cf=[0,0,0,0];if(g.hand.gos===undefined)g.hand.gos=-1;if(g.hand.mul&&g.hand.mul.some(m=>m>1)){g.hand.raw=g.hand.raw.map((v,k)=>v===''?'':String(Math.round(v*g.hand.mul[k])));g.hand.mul=[1,1,1,1]}g.rounds.forEach(r=>{r.x=r.x||Z()})};
+const fix=g=>{g.live=g.live||[[],[],[],[]];g.lk=g.lk||g.live.map(a=>a.map(()=>0));g.hand=g.hand||{fin:-1,tier:0,raw:['','','',''],mul:[1,1,1,1]};if(g.hand.col===undefined)g.hand.col=-1;if(!g.hand.cf)g.hand.cf=[0,0,0,0];if(g.hand.gos===undefined)g.hand.gos=-1;if(g.hand.mul&&g.hand.mul.some(m=>m>1)){g.hand.raw=g.hand.raw.map((v,k)=>v===''?'':String(Math.round(v*g.hand.mul[k])));g.hand.mul=[1,1,1,1]}if(g.hand.v!==2){unscale(g);g.hand.v=2}g.rounds.forEach(r=>{r.x=r.x||Z()})};
 if(S.cur&&S.cur.type==='okey'&&!S.cur.ops)S.cur=null;if(S.cur)fix(S.cur);S.hist.forEach(fix);
 let view=S.cur?'game':'home',setup=null,E=null,editing=null;
 const A=document.getElementById('app'),MO=document.getElementById('modal'),$=s=>document.querySelector(s);
@@ -243,13 +243,14 @@ function roll(){
  const go=()=>{if(busy)return;busy=true;d.classList.add('spin');const iv=setInterval(()=>{d.textContent=f()},80);
   setTimeout(()=>{clearInterval(iv);d.classList.remove('spin');d.textContent=f();busy=false},900)};
  d.onclick=go;ov.onclick=e=>{if(e.target===ov)MO.innerHTML=''};go()}
-function handRow(g){const h=g.hand;return calc(g,{fin:h.fin,tier:h.tier,raw:h.raw,mul:h.mul,x:g.live.map(sm),col:h.col,gos:h.gos})}
+function hmul(g){const h=g.hand;return g.names.map((_,i)=>(h.fin>=0&&i!==h.fin?M[h.tier]:1)*(h.cf[i]?2:1))}
+function handRow(g){const h=g.hand;return calc(g,{fin:h.fin,tier:h.tier,raw:h.raw,mul:hmul(g),x:g.live.map(sm),col:h.col,gos:h.gos})}
 function defD(g){return g.rules.def===0?'':String(g.rules.def??200)}
-function unscale(g){const h=g.hand,f=M[h.tier];if(f>1)h.raw=h.raw.map(v=>v===''?'':String(Math.round(v/f)))}
-function setFin(g,i){const h=g.hand,D=defD(g),m=g.team?(i+2)%4:-1;unscale(g);h.cf[i]=0;h.fin=i;h.tier=0;h.raw=h.raw.map((v,k)=>k===i?'':k===m?(v===D?'':v):(v===''?D:v));h.mul=[1,1,1,1]}
-function clearFin(g){const h=g.hand,D=defD(g);unscale(g);h.fin=-1;h.tier=0;h.raw=h.raw.map(v=>D!==''&&v===D?'':v);h.mul=[1,1,1,1]}
-function stageB(g,i){const h=g.hand;if(h.fin===i){if(h.tier>=2)clearFin(g);else{const f=M[h.tier+1]/M[h.tier];h.raw=h.raw.map(v=>v===''?'':String(Math.round(v*f)));h.tier++}}else setFin(g,i)}
-function cfToggle(g,i){const h=g.hand,v=h.raw[i];if(h.cf[i]){h.raw[i]=v===''?'':String(Math.round(v/2));h.cf[i]=0}else if(v!==''){h.raw[i]=String(Math.round(v*2));h.cf[i]=1}}
+function unscale(g){const h=g.hand;h.raw=h.raw.map((v,k)=>{const f=(h.fin>=0&&k!==h.fin?M[h.tier]:1)*(h.cf[k]?2:1);return v===''||f===1?v:String(Math.round(v/f))})}
+function setFin(g,i){const h=g.hand,D=defD(g),m=g.team?(i+2)%4:-1;h.cf[i]=0;h.fin=i;h.tier=0;h.raw=h.raw.map((v,k)=>k===i?'':k===m?(v===D?'':v):(v===''?D:v));h.mul=[1,1,1,1]}
+function clearFin(g){const h=g.hand,D=defD(g);h.fin=-1;h.tier=0;h.raw=h.raw.map(v=>D!==''&&v===D?'':v);h.mul=[1,1,1,1]}
+function stageB(g,i){const h=g.hand;if(h.fin===i){if(h.tier>=2)clearFin(g);else h.tier++}else setFin(g,i)}
+function cfToggle(g,i){const h=g.hand;h.cf[i]=h.cf[i]?0:1}
 const OKC=[{n:'Kırmızı',c:2,m:1},{n:'Siyah',c:3,m:1},{n:'Mavi',c:1,m:0},{n:'Sarı',c:0,m:0}];
 const OKT=['Normal','Okey','Çifte','Ç+Okey'];
 function okScores(g){const s=g.names.map(()=>g.rules.start);g.ops.forEach(o=>o.d.forEach((v,i)=>{s[i]-=v}));return s}
@@ -289,9 +290,9 @@ function lsp(g,i){const a=g.live[i],k=g.lk[i]||[];let w=0,f=0;a.forEach((v,j)=>{
 function xp(g,r,i){const x=r.x[i]||0;if(r.a&&r.cz)return[r.a[i]||0,r.cz[i]||0];const P=g.rules.pen||0,W=g.rules.award||0;if(r.cz){const c=r.cz[i]||0,q=x-c;for(let k=0;k<6;k++)for(let m=0;m<6;m++)if(k*P-m*W===q)return[-m*W,c]}let b=null;for(let k=0;k<6;k++)for(let m=0;m<6;m++){const f=x-k*P+m*W;if(f>=0&&f%10===0&&(!b||k+m<b[0]))b=[k+m,-m*W,f]}return b?[b[1],b[2]]:[0,x]}
 function czt(g,i){return g.rounds.reduce((a,r)=>a+((r.cz||[])[i]||0),0)+g.live[i].reduce((a,v,k)=>a+((g.lk[i]||[])[k]?v:0),0)}
 function hnote(g){const n=g.rounds.length,H=g.hands||0;if(H&&n===H-1)note('⚠️ '+n+'. el bitti. Sıradaki <b>SON EL</b> ('+H+'. el).');else if(H&&n===H)note('✅ '+H+'. el tamamlandı. Bitirmek için üstteki <b>Oyunu bitir</b> düğmesine dokun, istersen oynamaya devam et.')}
-function saveHand(g){const h=g.hand,x=g.live.map(sm),cz=g.live.map((a,i)=>a.reduce((s,v,k)=>s+(g.lk[i][k]?v:0),0)),e={fin:h.fin,tier:h.tier,raw:h.raw,mul:h.mul,x,col:Math.max(h.col,0),gos:h.gos};
- g.rounds.push({fin:h.fin,tier:h.tier,raw:h.raw.map(v=>+v||0),x,cz,a:g.names.map((_,i)=>lsp(g,i)[0]),mul:[...h.mul],col:Math.max(h.col,0),gos:h.gos,r:calc(g,e)});
- g.live=[[],[],[],[]];g.lk=[[],[],[],[]];g.last=-1;g.hand={fin:-1,tier:0,raw:['','','',''],mul:[1,1,1,1],col:-1,gos:-1,cf:[0,0,0,0]};save();hnote(g)}
+function saveHand(g){const h=g.hand,x=g.live.map(sm),cz=g.live.map((a,i)=>a.reduce((s,v,k)=>s+(g.lk[i][k]?v:0),0)),e={fin:h.fin,tier:h.tier,raw:h.raw,mul:hmul(g),x,col:Math.max(h.col,0),gos:h.gos};
+ g.rounds.push({fin:h.fin,tier:h.tier,raw:h.raw.map(v=>+v||0),x,cz,a:g.names.map((_,i)=>lsp(g,i)[0]),mul:hmul(g),col:Math.max(h.col,0),gos:h.gos,r:calc(g,e)});
+ g.live=[[],[],[],[]];g.lk=[[],[],[],[]];g.last=-1;g.hand={fin:-1,tier:0,raw:['','','',''],mul:[1,1,1,1],col:-1,gos:-1,cf:[0,0,0,0],v:2};save();hnote(g)}
 function snap(){const g=S.cur;if(!g||g.type==='okey')return;g.undo=g.undo||[];g.undo.push(JSON.stringify({rounds:g.rounds,live:g.live,lk:g.lk,hand:g.hand,last:g.last}));if(g.undo.length>40)g.undo.shift()}
 function addL(i,v,c){if(!v)return;snap();S.cur.live[i].push(v);S.cur.lk[i].push(c?1:0);S.cur.last=i;save()}
 A.addEventListener('focusin',e=>{if(e.target.matches('[data-e],[data-x],[data-h]'))setTimeout(()=>e.target.select(),0)});
@@ -301,7 +302,7 @@ A.addEventListener('input',e=>{const d=e.target.dataset;
  if(d.rc!==undefined)setup.rules.cols[+d.rc]=Math.abs(+e.target.value||0);
  if(d.rg!==undefined)setup.rules.gos[+d.rg]=Math.abs(+e.target.value||0);
  if(d.l!==undefined&&e.target.value.length>2)e.target.value=e.target.value.slice(0,2);
- if(d.h!==undefined){S.cur.hand.raw[+d.h]=e.target.value;if(S.cur.hand.cf[+d.h]){S.cur.hand.cf[+d.h]=0;const cb=$('[data-a="cf"][data-i="'+d.h+'"]');if(cb)cb.classList.remove('on')}save();live()}
+ if(d.h!==undefined){S.cur.hand.raw[+d.h]=e.target.value;save();live()}
  if(d.e!==undefined){E.raw[+d.e]=e.target.value;live()}
  if(d.x!==undefined){E.x[+d.x]=e.target.value;live()}});
 A.addEventListener('change',e=>{const s=e.target.dataset.s;if(!s)return;readE();
@@ -327,7 +328,7 @@ A.addEventListener('click',e=>{
  else if(a==='col'){readE();E.col=i}
  else if(a==='resume')view='game';
  else if(a==='new'){setup={type:b.dataset.k,hands:11,team:!!(S.last&&S.last.team),names:S.last?[...S.last.names]:['Oyuncu 1','Oyuncu 2','Oyuncu 3','Oyuncu 4'],rules:{...DR,...(b.dataset.k==='81'?{fin:25,fin2:50,fin3:100,award:100,pen:81,def:100,free:0}:b.dataset.k==='perisan'?{pr:1,cols:[6,5,4,3],gos:[60,50,40,30],fin:10,fin2:100,fin3:200,award:0,pen:0,def:0,free:0}:{})}};if(b.dataset.k==='okey'){setup.mode='klasik';setup.rules={start:20,n1:2,n2:4,n3:4,n4:8,gost:1,mult:2}}view='setup'}
- else if(a==='start'){const go=()=>{S.cur={id:Date.now(),type:setup.type,names:setup.names.map((n,k)=>n.trim()||'Oyuncu '+(k+1)),rules:setup.rules,team:setup.team,hands:setup.hands,rounds:[],live:[[],[],[],[]],lk:[[],[],[],[]],hand:{fin:-1,tier:0,raw:['','','',''],mul:[1,1,1,1],col:-1,gos:-1,cf:[0,0,0,0]}};if(setup.type==='okey')Object.assign(S.cur,{mode:setup.mode,ops:[],redo:[],cur:{col:-1,no:0},team:false,hands:0});S.last={type:S.cur.type,names:S.cur.names,team:S.cur.team,hands:S.cur.hands};setup=null;view='game';editing=null;save()};
+ else if(a==='start'){const go=()=>{S.cur={id:Date.now(),type:setup.type,names:setup.names.map((n,k)=>n.trim()||'Oyuncu '+(k+1)),rules:setup.rules,team:setup.team,hands:setup.hands,rounds:[],live:[[],[],[],[]],lk:[[],[],[],[]],hand:{fin:-1,tier:0,raw:['','','',''],mul:[1,1,1,1],col:-1,gos:-1,cf:[0,0,0,0],v:2}};if(setup.type==='okey')Object.assign(S.cur,{mode:setup.mode,ops:[],redo:[],cur:{col:-1,no:0},team:false,hands:0});S.last={type:S.cur.type,names:S.cur.names,team:S.cur.team,hands:S.cur.hands};setup=null;view='game';editing=null;save()};
   if(S.cur&&played(S.cur)){ask3(`Devam eden <b>${esc(G[S.cur.type])}</b> oyunu var. Yenisine başlamadan önce ne yapalım?`,go);return}S.cur=null;go()}
  else if(a==='addr'){openE(g,'new');f=true}
  else if(a==='edit')openE(g,+b.dataset.k);
@@ -345,7 +346,7 @@ A.addEventListener('click',e=>{
  else if(a==='cf'){cfToggle(g,i);save()}
  else if(a==='hcol'){g.hand.col=i;save()}
  else if(a==='gs'){const h=g.hand;h.gos=h.gos===i?-1:i;save()}
- else if(a==='elbitti'){const h=g.hand,D0=defD(g),D=D0===''?'':String(+D0*M[h.tier]),m=g.team&&h.fin>=0?(h.fin+2)%4:-1;h.raw=h.raw.map((v,k)=>k===h.fin?'':k===m?v:(v===''?D:v));save();f=true}
+ else if(a==='elbitti'){const h=g.hand,D0=defD(g),D=D0,m=g.team&&h.fin>=0?(h.fin+2)%4:-1;h.raw=h.raw.map((v,k)=>k===h.fin?'':k===m?v:(v===''?D:v));save();f=true}
  else if(a==='savehand'){if(g.rules.pr&&g.hand.col<0){note('Önce bu elde açılan rengi seç.');return}if(g.hand.fin<0&&g.hand.gos<0&&g.hand.raw.every(v=>v==='')&&!g.live.some(a=>a.length)){ask('Bitiren seçilmedi. Yine de kaydedilsin mi?','Kaydet',()=>saveHand(g));return}saveHand(g)}
  else if(a==='addl'){const el=$(`[data-l="${i}"]`);addL(i,(+el.value||0)*10,1)}
  else if(a==='sgn'){const el=$(`[data-l="${i}"]`);if(el.value)el.value=String(-el.value);return}
