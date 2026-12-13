@@ -111,7 +111,7 @@ small.ex{display:block;font-size:10px;color:var(--mut);font-weight:500}
 .mk{font-size:18px;line-height:1}
 .lr input.cz{flex:1 1 56px;width:56px;min-width:56px;max-width:90px;font-size:16px;font-weight:700}
 td.k:first-child{font-size:16px;font-weight:800;color:var(--ink);background:var(--chip)}
-.yb{display:inline-block;background:var(--chip);color:var(--mut);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}
+.cs{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 12px}.card.cur .cs{margin:10px 0 0}.csr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}.csr span{font-family:Georgia,serif;font-size:20px;font-weight:700}.csr b{display:block;font-family:ui-rounded,system-ui,sans-serif;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card.cur{border:2px solid var(--acc)}.yb{display:inline-block;background:var(--chip);color:var(--mut);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}
 .dlg .col3{display:flex;flex-direction:column;gap:8px}.dlg .col3 small{display:block;font-weight:500;font-size:12px;opacity:.85}
 .hp{max-width:380px}.hp h3{margin:0 0 4px;font-size:18px}.hp .hv{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 8px;margin:10px 0;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;pointer-events:none}
 .hp .hv .tg{flex:0 0 auto;min-width:40px;padding:9px 8px}.hp .hv .ar{color:var(--mut);font-weight:800}.hp .hd{font-size:14px;line-height:1.45;margin:0 0 12px;font-weight:500}.hp .hd b{color:var(--acc)}
@@ -139,8 +139,9 @@ const sg=v=>(v>0?'+':'')+v;
 const fins=g=>[g.rules.fin,g.rules.fin2,g.rules.fin3];
 function ask(msg,ok,fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>${msg}</p><div class="row"><button class="btn sec full" id="no">Vazgeç</button><button class="btn red full" id="yes">${ok}</button></div></div></div>`;
  $('#no').onclick=()=>{MO.innerHTML=''};$('#yes').onclick=()=>{MO.innerHTML='';fn();render()}}
-function ask3(msg,fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>${msg}</p><div class="col3"><button class="btn full" id="yy">Yarım bırak<small>Geçmişte "yarım" olarak durur, istatistiğe girmez</small></button><button class="btn red full" id="ys">Sıfırla<small>Oyun tamamen silinir</small></button><button class="btn sec full" id="no">Vazgeç</button></div></div></div>`;
- $('#no').onclick=()=>{MO.innerHTML=''};$('#yy').onclick=()=>{MO.innerHTML='';yarim();fn();render()};$('#ys').onclick=()=>{MO.innerHTML='';S.cur=null;save();fn();render()}}
+function curSum(g){const ok=g.type==='okey',sc=ok?okScores(g):totals(g,-1,true),n=ok?g.ops.filter(o=>o.k==='b').length:g.rounds.length,d=new Date(g.id);return`<div class="cs"><div class="sub" style="margin:0 0 6px">${n} el oynandı · başlangıç ${d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'})} ${d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</div><div class="csr">${g.names.map((nm,i)=>`<span><b>${esc(nm)}</b>${sc[i]}</span>`).join('')}</div></div>`}
+function ask3(msg,fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>${msg}</p>${S.cur?curSum(S.cur):''}<div class="col3"><button class="btn full" id="yb">Oyuna dön<small>Yarım kalan oyunu aç, devam et</small></button><button class="btn sec full" id="yy">Yarım bırak<small>Geçmişte "yarım" olarak durur, istatistiğe girmez</small></button><button class="btn red full" id="ys">Sıfırla<small>Oyun tamamen silinir</small></button><button class="btn sec full" id="no">Vazgeç</button></div></div></div>`;
+ $('#no').onclick=()=>{MO.innerHTML=''};$('#yb').onclick=()=>{MO.innerHTML='';setup=null;view='game';editing=null;render()};$('#yy').onclick=()=>{MO.innerHTML='';yarim();fn();render()};$('#ys').onclick=()=>{MO.innerHTML='';S.cur=null;save();fn();render()}}
 function played(g){return g.type==='okey'?(g.ops||[]).length>0:(g.rounds.length>0||g.live.some(x=>x.length))}
 function yarim(){const g=S.cur;if(!g)return;if(played(g))S.hist.unshift({...g,date:Date.now(),yarim:1,winner:''});S.cur=null;save()}
 function askF(fn){MO.innerHTML=`<div class="ov"><div class="dlg"><p>Oyun bitirilsin mi?</p><div class="col3"><button class="btn full" id="yes">Bitir ve kaydet<small>Kazanan yazılır, istatistiğe girer</small></button><button class="btn sec full" id="yy">Yarım bırak<small>Geçmişte "yarım" olarak durur, istatistiğe girmez</small></button><button class="btn sec full" id="no">Vazgeç</button></div></div></div>`;
@@ -180,7 +181,7 @@ function live(){const g=S.cur;if(!g||g.type==='okey')return;let t,st,px;
 function render(){const y=scrollY;({home:home,setup:setupV,game:gameV,hist:histV,stat:statV})[view]();if(view==='game'){live();scrollTo(0,y);if(!HS&&!MO.innerHTML&&!(S.seen&&S.seen[S.cur.type]))help(S.cur.type)}}
 function home(){
  A.innerHTML=`<h1>Yazboz</h1><p class="sub">Kağıt kalem yerine, puanlar cebinde.</p>
- ${S.cur?`<div class="card row sp"><div><b>${esc(G[S.cur.type])}</b> devam ediyor<div class="sub" style="margin:0">${S.cur.type==='okey'?S.cur.ops.filter(o=>o.k==='b').length:S.cur.rounds.length} el oynandı</div></div><button class="btn" data-a="resume">Devam et</button></div>`:''}
+ ${S.cur?`<div class="card cur"><div class="row sp"><div><b>▶ ${esc(G[S.cur.type])}</b> yarım kaldı</div><button class="btn" data-a="resume">Oyuna dön</button></div>${curSum(S.cur)}</div>`:''}
  <h2>Yeni oyun</h2><div class="grid">${Object.keys(G).map(k=>`<button class="game" data-a="new" data-k="${k}"><b>${G[k]}</b><span>${k==='okey'?'Klasik · Renkli':'2 kazanan · 2 kaybeden'}</span></button>`).join('')}</div>
  <h2>Geçmiş</h2><button class="btn sec full" data-a="hist">Geçmiş oyunlar (${S.hist.length})</button>
  <button class="btn sec full" style="margin-top:8px" data-a="stat">📊 Oyuncu istatistikleri</button>`}
