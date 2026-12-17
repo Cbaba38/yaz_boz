@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1f6f54">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#1f6f54">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yazboz</title>
@@ -18,6 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"Sego
 h1{font-family:Georgia,"Times New Roman",serif;font-size:28px;margin:4px 0 2px}
 h2{font-size:17px;margin:16px 0 8px}
 .sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.brand{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.brand img{width:60px;height:60px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none}.brand h1{margin:0}.brand .sub{margin:2px 0 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;cursor:pointer;color:var(--ink)}
@@ -181,7 +182,7 @@ function live(){const g=S.cur;if(!g||g.type==='okey')return;let t,st,px;
  let Q=g.names.map((_,i)=>{const L=editing===null?lsp(g,i):[0,0];return g.rounds.reduce((a,r,k)=>{if(k===editing)return a;const q=xp(g,r,i);return[a[0]+q[0],a[1]+q[1]]},L)});if(g.team)Q=[[Q[0][0]+Q[2][0],Q[0][1]+Q[2][1]],[Q[1][0]+Q[3][0],Q[1][1]+Q[3][1]]];Q.forEach((q,i)=>{const e=$('#pz'+i),w=$('#pa'+i);if(e)e.textContent=q[1]?'ekstra '+sg(q[1]):' ';if(w)w.textContent=q[0]?'ödül '+sg(q[0]):''})}
 function render(){const y=scrollY;({home:home,setup:setupV,game:gameV,hist:histV,stat:statV})[view]();if(view==='hist')scrollTo(0,y);if(view==='game'){live();scrollTo(0,y);if(!HS&&!MO.innerHTML&&!(S.seen&&S.seen[S.cur.type]))help(S.cur.type)}}
 function home(){
- A.innerHTML=`<h1>Yazboz</h1><p class="sub">Kağıt kalem yerine, puanlar cebinde.</p>
+ A.innerHTML=`<div class="brand"><img src="icon-192.png" alt=""><div><h1>Yazboz</h1><p class="sub">Kağıt kalem yerine, puanlar cebinde.</p></div></div>
  ${S.cur?`<div class="card cur"><div class="row sp"><div><b>▶ ${esc(G[S.cur.type])}</b> yarım kaldı</div><button class="btn" data-a="resume">Oyuna dön</button></div>${curSum(S.cur)}</div>`:''}
  <h2>Yeni oyun</h2><div class="grid">${Object.keys(G).map(k=>`<button class="game" data-a="new" data-k="${k}"><b>${G[k]}</b><span>${k==='okey'?'Klasik · Renkli':'2 kazanan · 2 kaybeden'}</span></button>`).join('')}</div>
  <h2>Geçmiş</h2><button class="btn sec full" data-a="hist">Geçmiş oyunlar (${S.hist.length})</button>
